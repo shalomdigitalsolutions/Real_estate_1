@@ -1,0 +1,176 @@
+/* ==========================================================================
+   IndiaPropertyHub - Responsive Breakpoints
+   Supports: Desktop, Laptop, Tablet, Mobile
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+  .property-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cities-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .search-form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .search-form-grid .search-submit-wrap {
+    grid-column: span 3;
+  }
+
+  .search-form-grid .search-submit-wrap .btn {
+    width: 100%;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .nav-links,
+  .nav-actions .btn-outline,
+  .nav-actions .auth-desktop-only {
+    display: none;
+  }
+
+  .hamburger-btn {
+    display: inline-flex;
+  }
+
+  .listing-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-sidebar {
+    position: static;
+  }
+
+  .details-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .projects-grid,
+  .testimonials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .top-bar-left .top-bar-email {
+    display: none;
+  }
+
+  .hero {
+    padding: 40px 0 56px;
+    min-height: auto;
+  }
+
+  .search-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-form-grid .search-submit-wrap {
+    grid-column: span 2;
+  }
+
+  .property-grid,
+  .property-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-grid.list-view .property-card {
+    flex-direction: column;
+  }
+
+  .property-grid.list-view .property-media {
+    width: 100%;
+  }
+
+  .cities-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 32px 24px;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .gallery-thumbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .top-bar {
+    display: none;
+  }
+
+  .navbar {
+    min-height: 64px;
+  }
+
+  .brand-logo img {
+    height: 36px;
+  }
+
+  .nav-actions .btn-gold {
+    padding: 8px 11px;
+    font-size: 0.78rem;
+  }
+
+  .nav-actions .free-pill {
+    display: none;
+  }
+
+  .search-widget {
+    padding: 16px;
+  }
+
+  .search-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-form-grid .search-submit-wrap {
+    grid-column: span 1;
+  }
+
+  .property-grid,
+  .property-grid-3,
+  .features-grid,
+  .projects-grid,
+  .testimonials-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cities-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section {
+    padding: 44px 0;
+  }
+
+  .compare-tray {
+    width: calc(100% - 24px);
+    border-radius: var(--radius-md);
+    justify-content: space-between;
+    padding: 10px 14px;
+  }
+}

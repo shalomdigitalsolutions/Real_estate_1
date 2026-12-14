@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Location Management | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:6px;">Indian Location Database (28 States &amp; 8 UTs)</h1>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px;">Add new localities &amp; PIN codes to dynamically update dependent dropdowns across the website.</p>
+          <form id="addLocationForm" class="form-grid-3" style="align-items:end;">
+            <div class="form-group"><label class="form-label">State / UT</label><select id="locState" class="form-control" required></select></div>
+            <div class="form-group"><label class="form-label">District</label><input type="text" id="locDistrict" class="form-control" placeholder="e.g. Rangareddy" required></div>
+            <div class="form-group"><label class="form-label">City / Town</label><input type="text" id="locCity" class="form-control" placeholder="e.g. Hyderabad" required></div>
+            <div class="form-group"><label class="form-label">Locality</label><input type="text" id="locLocality" class="form-control" placeholder="e.g. Kokapet" required></div>
+            <div class="form-group"><label class="form-label">PIN Code</label><input type="text" id="locPin" class="form-control" maxlength="6" pattern="[1-9][0-9]{5}" placeholder="500075" required></div>
+            <div><button type="submit" class="btn btn-gold" style="width:100%;height:44px;">+ Add Locality</button></div>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <div class="table-toolbar">
+            <h2 style="color:var(--navy);font-size:1.1rem;">Configured States, Districts, Cities &amp; Localities</h2>
+            <input type="text" id="locFilterInput" class="form-control" style="height:38px;width:230px;" placeholder="Filter State, City or PIN...">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>State / UT</th><th>Type</th><th>District</th><th>City</th><th>Locality</th><th>PIN Code</th></tr></thead>
+              <tbody id="locTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderLocations(q = '') {
+      const locs = window.IPHStore.getAll().locations;
+      document.getElementById('locState').innerHTML = locs.map(l => `<option value="${window.IPHUI.escapeHtml(l.name)}">${window.IPHUI.escapeHtml(l.name)}</option>`).join('');
+      const rows = [];
+      locs.forEach(st => {
+        st.districts.forEach(d => {
+          d.cities.forEach(c => {
+            c.localities.forEach(l => {
+              const str = `${st.name} ${d.name} ${c.name} ${l.name} ${l.pin}`.toLowerCase();
+              if (!q || str.includes(q.toLowerCase())) {
+                rows.push({ state: st.name, type: st.type, district: d.name, city: c.name, locality: l.name, pin: l.pin });
+              }
+            });
+          });
+        });
+      });
+      document.getElementById('locTableBody').innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${window.IPHUI.escapeHtml(r.state)}</strong></td>
+          <td>${window.IPHUI.escapeHtml(r.type)}</td>
+          <td>${window.IPHUI.escapeHtml(r.district)}</td>
+          <td>${window.IPHUI.escapeHtml(r.city)}</td>
+          <td>${window.IPHUI.escapeHtml(r.locality)}</td>
+          <td><code>${window.IPHUI.escapeHtml(r.pin)}</code></td>
+        </tr>
+      `).join('');
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('locations');
+      renderLocations();
+      document.getElementById('locFilterInput').addEventListener('input', e => renderLocations(e.target.value));
+      document.getElementById('addLocationForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const s = window.IPHStore.getAll();
+        const stObj = s.locations.find(x => x.name === document.getElementById('locState').value);
+        if (!stObj) return;
+        const dName = document.getElementById('locDistrict').value.trim();
+        const cName = document.getElementById('locCity').value.trim();
+        const lName = document.getElementById('locLocality').value.trim();
+        const pin = document.getElementById('locPin').value.trim();
+        let dObj = stObj.districts.find(d => d.name.toLowerCase() === dName.toLowerCase());
+        if (!dObj) { dObj = { name: dName, cities: [] }; stObj.districts.push(dObj); }
+        let cObj = dObj.cities.find(c => c.name.toLowerCase() === cName.toLowerCase());
+        if (!cObj) { cObj = { name: cName, localities: [] }; dObj.cities.push(cObj); }
+        cObj.localities.push({ name: lName, pin });
+        window.IPHStore.saveAll(s);
+        window.IPHApp.showToast(`Added ${lName} (${pin}) under ${cName}!`, 'success');
+        e.target.reset();
+        renderLocations();
+      });
+    });
+  </script>
+</body>
+</html>

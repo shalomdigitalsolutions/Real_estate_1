@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Plans | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:16px;">Subscription Plans (INR)</h1>
+          <div class="projects-grid" id="admPlansGrid"></div>
+        </div>
+
+        <div class="card-box">
+          <h2 style="color:var(--navy);font-size:1.15rem;margin-bottom:14px;">Create New Plan</h2>
+          <form id="addPlanForm" class="form-grid-3" style="align-items:end;">
+            <div class="form-group"><label class="form-label">Plan Name</label><input type="text" id="plName" class="form-control" placeholder="e.g. City Spotlight" required></div>
+            <div class="form-group"><label class="form-label">Price (INR ₹)</label><input type="number" id="plPrice" class="form-control" value="4999" required></div>
+            <div class="form-group"><label class="form-label">Duration</label><input type="text" id="plDur" class="form-control" value="90 Days" required></div>
+            <div class="form-group"><label class="form-label">Listing Limit</label><input type="number" id="plLimit" class="form-control" value="30" required></div>
+            <div class="form-group"><label class="form-label">Featured Slots</label><input type="number" id="plFeat" class="form-control" value="8" required></div>
+            <div><button type="submit" class="btn btn-gold" style="width:100%;height:44px;">+ Add Plan</button></div>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderPlans() {
+      const plans = window.IPHStore.getAll().subscriptions;
+      document.getElementById('admPlansGrid').innerHTML = plans.map(pl => `
+        <div class="card-box" style="margin-bottom:0;">
+          <span class="badge badge-featured">${window.IPHUI.escapeHtml(pl.badge)}</span>
+          <h3 style="color:var(--navy);margin-top:8px;">${window.IPHUI.escapeHtml(pl.name)}</h3>
+          <div style="font-size:1.45rem;font-weight:800;color:var(--navy);margin:6px 0;">${pl.price === 0 ? 'Free' : window.IPHUI.formatINRFull(pl.price)} <small style="font-weight:500;color:var(--text-muted);">/ ${pl.duration}</small></div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">Listings: ${pl.listingsLimit} · Featured Slots: ${pl.featuredSlots}</div>
+        </div>
+      `).join('');
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('subscriptions');
+      renderPlans();
+      document.getElementById('addPlanForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const s = window.IPHStore.getAll();
+        s.subscriptions.push({
+          id: 'SUB-' + (s.subscriptions.length + 1),
+          name: document.getElementById('plName').value.trim(),
+          price: Number(document.getElementById('plPrice').value),
+          duration: document.getElementById('plDur').value.trim(),
+          listingsLimit: Number(document.getElementById('plLimit').value),
+          featuredSlots: Number(document.getElementById('plFeat').value),
+          badge: 'Custom',
+          features: ['Custom Admin Plan']
+        });
+        window.IPHStore.saveAll(s);
+        window.IPHApp.showToast('Subscription plan created!', 'success');
+        e.target.reset();
+        renderPlans();
+      });
+    });
+  </script>
+</body>
+</html>

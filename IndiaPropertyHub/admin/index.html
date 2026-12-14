@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Super Admin Dashboard | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="admin-kpi-grid" id="adminKpiGrid"></div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h2 style="color:var(--navy);font-size:1.05rem;margin-bottom:14px;">Properties Across Indian Cities</h2>
+            <div class="chart-canvas-wrap"><canvas id="propertiesByCityChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h2 style="color:var(--navy);font-size:1.05rem;margin-bottom:14px;">Inventory by Category</h2>
+            <div class="chart-canvas-wrap"><canvas id="categorySplitChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="charts-grid-2">
+          <div class="chart-card">
+            <h2 style="color:var(--navy);font-size:1.05rem;margin-bottom:14px;">Monthly Registrations &amp; Enquiry Trends</h2>
+            <div class="chart-canvas-wrap"><canvas id="monthlyTrendsChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <h2 style="color:var(--navy);font-size:1.05rem;">Recent Demo Users</h2>
+              <a href="customers.html" style="font-size:0.82rem;font-weight:700;color:var(--gold-hover);">Manage →</a>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Role</th><th>City</th><th>Status</th></tr></thead>
+                <tbody id="adminRecentUsers"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+            <h2 style="color:var(--navy);font-size:1.08rem;">Recent Property Submissions</h2>
+            <a href="properties.html" class="btn btn-outline btn-sm">Open Full Property Manager →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>Location</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminRecentSubmissions"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('dashboard');
+      window.IPHAdmin.renderAdminDashboard();
+    });
+  </script>
+</body>
+</html>

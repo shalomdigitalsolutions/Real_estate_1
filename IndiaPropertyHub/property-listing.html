@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Properties Across India | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="index.html">Home</a> <span>/</span> <span>Property Search Results</span>
+      </div>
+      <h1>Search Properties Across India</h1>
+      <p>Filter by Indian State, District, City, Locality, PIN code, BHK, budget in INR, and amenities.</p>
+    </div>
+  </section>
+
+  <main class="container listing-layout">
+    <aside class="filter-sidebar">
+      <div class="filter-header">
+        <h2 style="font-size:1.05rem;color:var(--navy);">Filters</h2>
+        <button type="button" id="resetFiltersBtn" style="font-size:0.8rem;color:var(--gold-hover);font-weight:700;">Reset All</button>
+      </div>
+      <div class="filter-stack">
+        <div class="form-group">
+          <label class="form-label" for="filterQuery">Keyword / Locality / PIN</label>
+          <input type="text" id="filterQuery" class="form-control" placeholder="Search city, locality, title...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterCategory">Listing Category</label>
+          <select id="filterCategory" class="form-control">
+            <option value="">All Categories</option>
+            <option value="Buy">Buy</option>
+            <option value="Rent">Rent</option>
+            <option value="Lease">Lease</option>
+            <option value="Commercial">Commercial</option>
+            <option value="Plots & Land">Plots &amp; Land</option>
+            <option value="New Projects">New Projects</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterState">State / UT</label>
+          <select id="filterState" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterDistrict">District</label>
+          <select id="filterDistrict" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterCity">City</label>
+          <select id="filterCity" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterLocality">Locality</label>
+          <select id="filterLocality" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterPin">PIN Code</label>
+          <input type="text" id="filterPin" class="form-control" maxlength="6" placeholder="e.g. 500032">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterType">Property Type</label>
+          <select id="filterType" class="form-control">
+            <option value="">All Types</option>
+            <option value="Apartment">Apartment</option>
+            <option value="Flat">Flat</option>
+            <option value="Independent House">Independent House</option>
+            <option value="Villa">Villa</option>
+            <option value="Residential Plot">Residential Plot</option>
+            <option value="Commercial Plot">Commercial Plot</option>
+            <option value="Office Space">Office Space</option>
+            <option value="Shop">Shop</option>
+            <option value="Showroom">Showroom</option>
+            <option value="Warehouse">Warehouse</option>
+            <option value="Agricultural Land">Agricultural Land</option>
+          </select>
+        </div>
+        <div class="form-grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="filterMinPrice">Min Budget (₹)</label>
+            <select id="filterMinPrice" class="form-control">
+              <option value="">Min</option>
+              <option value="20000">₹20,000</option>
+              <option value="2500000">₹25 Lakhs</option>
+              <option value="5000000">₹50 Lakhs</option>
+              <option value="10000000">₹1 Crore</option>
+              <option value="20000000">₹2 Crore</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterMaxPrice">Max Budget (₹)</label>
+            <select id="filterMaxPrice" class="form-control">
+              <option value="">Max</option>
+              <option value="50000">₹50,000</option>
+              <option value="100000">₹1 Lakh</option>
+              <option value="5000000">₹50 Lakhs</option>
+              <option value="10000000">₹1 Crore</option>
+              <option value="20000000">₹2 Crore</option>
+              <option value="50000000">₹5 Crore</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="filterBhk">BHK</label>
+            <select id="filterBhk" class="form-control">
+              <option value="">Any</option>
+              <option value="1">1 BHK</option>
+              <option value="2">2 BHK</option>
+              <option value="3">3 BHK</option>
+              <option value="4+">4+ BHK</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="filterMinArea">Min Area</label>
+            <input type="number" id="filterMinArea" class="form-control" placeholder="e.g. 1000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterFurnishing">Furnishing</label>
+          <select id="filterFurnishing" class="form-control">
+            <option value="">Any</option>
+            <option value="Fully Furnished">Fully Furnished</option>
+            <option value="Semi-Furnished">Semi-Furnished</option>
+            <option value="Unfurnished">Unfurnished</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterPossession">Possession</label>
+          <select id="filterPossession" class="form-control">
+            <option value="">Any</option>
+            <option value="Ready to Move">Ready to Move</option>
+            <option value="Immediate">Immediate</option>
+            <option value="Under Construction">Under Construction</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="filterParking">Parking</label>
+          <select id="filterParking" class="form-control">
+            <option value="">Any</option>
+            <option value="Covered">Covered Parking</option>
+            <option value="Open">Open Parking</option>
+            <option value="Reserved">Reserved Slots</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" style="display:block;margin-bottom:8px;">Amenities</label>
+          <div class="amenity-checks">
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Clubhouse"> Clubhouse</label>
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Swimming Pool"> Pool</label>
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Lift"> Lift</label>
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Security"> Security</label>
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Power Backup"> Backup</label>
+            <label class="check-label"><input type="checkbox" class="filter-amenity" value="Gymnasium"> Gym</label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="results-toolbar">
+        <strong id="resultsCount" style="color:var(--navy);font-size:0.95rem;">Loading properties...</strong>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <select id="sortSelect" class="form-control" style="height:38px;width:auto;">
+            <option value="featured">Featured First</option>
+            <option value="newest">Newest First</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+          <div class="view-toggle">
+            <button type="button" id="gridViewBtn" class="active" title="Grid View">Grid</button>
+            <button type="button" id="listViewBtn" title="List View">List</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="property-grid property-grid-3" id="listingResultsGrid"></div>
+      <div class="pagination" id="listingPagination"></div>
+    </section>
+  </main>
+
+  <div id="iph-footer"></div>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/search.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHSearch.initListingPage('');
+    });
+  </script>
+</body>
+</html>

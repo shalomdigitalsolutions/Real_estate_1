@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Contact Us</span></div>
+      <h1>Contact IndiaPropertyHub Support</h1>
+      <p>Reach our Indian real estate customer desk or submit an enquiry directly.</p>
+    </div>
+  </section>
+
+  <main class="container section">
+    <div class="details-layout" style="padding:0;">
+      <div class="card-box">
+        <h2 style="color:var(--navy);margin-bottom:14px;">Send Us a Message</h2>
+        <form id="contactUsForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-grid-2">
+            <input type="text" id="cntName" class="form-control" placeholder="Full Name *" required>
+            <input type="tel" id="cntPhone" class="form-control" placeholder="Mobile (+91) *" required>
+          </div>
+          <input type="email" id="cntEmail" class="form-control" placeholder="Email Address *" required>
+          <input type="text" id="cntSubject" class="form-control" placeholder="City / Subject *" required>
+          <textarea id="cntMsg" class="form-control" rows="4" placeholder="How can our team assist you?" required></textarea>
+          <button type="submit" class="btn btn-gold">Submit Enquiry</button>
+        </form>
+      </div>
+      <div class="card-box">
+        <h2 style="color:var(--navy);margin-bottom:14px;">Corporate Desk (India)</h2>
+        <p style="margin-bottom:10px;"><strong>Helpline:</strong> <span id="cmsPhone"></span></p>
+        <p style="margin-bottom:10px;"><strong>Email:</strong> <span id="cmsEmail"></span></p>
+        <p style="color:var(--text-muted);line-height:1.7;"><strong>Headquarters:</strong><br><span id="cmsOffice"></span></p>
+      </div>
+    </div>
+  </main>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const cms = window.IPHStore.getAll().cms;
+      document.getElementById('cmsPhone').textContent = cms.contactPhone;
+      document.getElementById('cmsEmail').textContent = cms.contactEmail;
+      document.getElementById('cmsOffice').textContent = cms.officeAddress;
+
+      document.getElementById('contactUsForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.IPHAuth.validateIndianPhone(document.getElementById('cntPhone').value)) {
+          window.IPHApp.showToast('Please enter a valid +91 Indian mobile number.', 'error');
+          return;
+        }
+        window.IPHStore.addEnquiry({
+          propertyId: 'GENERAL',
+          propertyTitle: document.getElementById('cntSubject').value.trim(),
+          city: 'India Support',
+          customerName: document.getElementById('cntName').value.trim(),
+          customerPhone: document.getElementById('cntPhone').value.trim(),
+          customerEmail: document.getElementById('cntEmail').value.trim(),
+          message: document.getElementById('cntMsg').value.trim()
+        });
+        window.IPHApp.showToast('Support message saved to enquiry queue!', 'success');
+        e.target.reset();
+      });
+    });
+  </script>
+</body>
+</html>

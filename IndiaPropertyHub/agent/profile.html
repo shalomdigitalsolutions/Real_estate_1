@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Subscription | Owner &amp; Agent Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box">
+          <h2 style="color:var(--navy);margin-bottom:14px;">Agent Profile &amp; RERA Settings</h2>
+          <form id="agentProfForm" class="form-grid-2">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" id="agName" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">Business / Agency Name</label><input type="text" id="agBiz" class="form-control"></div>
+            <div class="form-group"><label class="form-label">Mobile (+91)</label><input type="tel" id="agPhone" class="form-control" required></div>
+            <div class="form-group"><label class="form-label">RERA ID</label><input type="text" id="agRera" class="form-control"></div>
+            <div style="grid-column:1 / -1;"><button type="submit" class="btn btn-primary">Save Agent Profile</button></div>
+          </form>
+        </div>
+
+        <div class="card-box">
+          <h2 style="color:var(--navy);margin-bottom:6px;">Subscription Plans (Demo Razorpay Simulation)</h2>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:18px;">Simulated plan upgrades record demo transactions in LocalStorage (no live payment charged).</p>
+          <div class="projects-grid" id="agentPlansGrid"></div>
+        </div>
+
+        <div class="card-box">
+          <h2 style="color:var(--navy);margin-bottom:14px;">Payment History</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Payment ID</th><th>Order ID</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="agentPaymentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    function renderSubscriptionsAndPayments() {
+      const s = window.IPHStore.getAll();
+      const session = window.IPHAuth.getSession();
+      document.getElementById('agentPlansGrid').innerHTML = s.subscriptions.map(pl => `
+        <div class="card-box" style="margin-bottom:0;border:${session.plan === pl.name ? '2px solid var(--gold)' : '1px solid var(--border)'};display:flex;flex-direction:column;">
+          <span class="badge badge-featured" style="align-self:flex-start;margin-bottom:8px;">${pl.badge}</span>
+          <h3 style="color:var(--navy);">${pl.name}</h3>
+          <div style="font-size:1.5rem;font-weight:800;color:var(--navy);margin:6px 0;">${pl.price === 0 ? 'Free' : window.IPHUI.formatINRFull(pl.price)} <span style="font-size:0.8rem;color:var(--text-muted);">/ ${pl.duration}</span></div>
+          <ul style="font-size:0.85rem;color:var(--text-muted);display:flex;flex-direction:column;gap:6px;margin:12px 0 18px;">
+            ${pl.features.map(f => `<li>✓ ${f}</li>`).join('')}
+          </ul>
+          <button type="button" class="btn ${session.plan === pl.name ? 'btn-success' : 'btn-gold'} btn-sm" style="margin-top:auto;" data-buy-plan="${pl.id}">
+            ${session.plan === pl.name ? 'Current Active Plan' : 'Activate Plan (Demo)'}
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('agentPaymentsBody').innerHTML = s.payments.map(py => `
+        <tr>
+          <td><strong>${py.id}</strong></td>
+          <td><code>${py.orderId}</code></td>
+          <td>${window.IPHUI.escapeHtml(py.plan)}</td>
+          <td><strong>${window.IPHUI.formatINRFull(py.amount)}</strong></td>
+          <td>${window.IPHUI.escapeHtml(py.method)}</td>
+          <td>${py.date}</td>
+          <td><span class="status-pill status-${py.status}">${py.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-buy-plan]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const st = window.IPHStore.getAll();
+          const plan = st.subscriptions.find(x => x.id === btn.dataset.buyPlan);
+          if (!plan) return;
+          const u = st.users.find(x => x.id === session.id);
+          if (u) u.plan = plan.name;
+          st.session.plan = plan.name;
+          st.payments.unshift({
+            id: 'PAY-' + (9001 + st.payments.length),
+            orderId: 'order_IPH_' + Date.now().toString().slice(-4),
+            user: session.name,
+            plan: plan.name,
+            amount: plan.price,
+            method: 'Razorpay UPI (Demo Simulation)',
+            status: 'paid',
+            date: window.IPHStore.nowDDMMYYYY()
+          });
+          window.IPHStore.saveAll(st);
+          window.IPHApp.showToast(`Activated ${plan.name} (Demo)!`, 'success');
+          renderSubscriptionsAndPayments();
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('agent', 'profile');
+      const session = window.IPHAuth.getSession();
+      document.getElementById('agName').value = session.name || '';
+      document.getElementById('agBiz').value = session.businessName || '';
+      document.getElementById('agPhone').value = session.phone || '';
+      document.getElementById('agRera').value = session.rera || '';
+
+      document.getElementById('agentProfForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!window.IPHAuth.validateIndianPhone(document.getElementById('agPhone').value)) {
+          window.IPHApp.showToast('Enter a valid +91 mobile number.', 'error');
+          return;
+        }
+        const st = window.IPHStore.getAll();
+        const u = st.users.find(x => x.id === session.id);
+        if (u) {
+          u.name = document.getElementById('agName').value.trim();
+          u.businessName = document.getElementById('agBiz').value.trim();
+          u.phone = document.getElementById('agPhone').value.trim();
+          u.rera = document.getElementById('agRera').value.trim();
+          window.IPHStore.saveAll(st);
+          window.IPHAuth.setSession(u);
+          window.IPHApp.showToast('Agent profile saved!', 'success');
+        }
+      });
+
+      renderSubscriptionsAndPayments();
+    });
+  </script>
+</body>
+</html>

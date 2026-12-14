@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Registration | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+
+  <section class="auth-section">
+    <div class="container">
+      <div class="auth-card" style="max-width:620px;">
+        <span class="badge badge-featured" style="margin-bottom:10px;">Frontend Demo Registration (LocalStorage)</span>
+        <h1 style="color:var(--navy);font-size:1.75rem;margin-bottom:6px;">Create Your IndiaPropertyHub Account</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:18px;">
+          Choose Customer, Property Owner, or Real Estate Agent / Builder.
+        </p>
+
+        <div class="search-tabs" id="regTypeTabs" style="margin-bottom:18px;">
+          <button type="button" class="search-tab active" data-reg-role="customer" data-account-type="Customer">Customer</button>
+          <button type="button" class="search-tab" data-reg-role="agent" data-account-type="Owner">Property Owner</button>
+          <button type="button" class="search-tab" data-reg-role="agent" data-account-type="Agent">Agent / Builder</button>
+        </div>
+
+        <form id="registerForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regName">Full Name *</label>
+              <input type="text" id="regName" class="form-control" placeholder="e.g. Anirudh Sharma" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPhone">Mobile Number (+91) *</label>
+              <input type="tel" id="regPhone" class="form-control" placeholder="+91 98765 43210" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email Address *</label>
+              <input type="email" id="regEmail" class="form-control" placeholder="name@example.in" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Demo Password *</label>
+              <input type="password" id="regPassword" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="regState">State / UT *</label>
+              <select id="regState" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="regCity">City *</label>
+              <select id="regCity" class="form-control" required></select>
+            </div>
+          </div>
+          <div id="agentExtraFields" style="display:none;">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label" for="regBusiness">Business / Agency Name</label>
+                <input type="text" id="regBusiness" class="form-control" placeholder="e.g. Hyderabad Skyline Realty">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="regRera">RERA Registration Number</label>
+                <input type="text" id="regRera" class="form-control" placeholder="e.g. A02400001982">
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gold btn-lg" style="width:100%;margin-top:6px;">Create Demo Account</button>
+        </form>
+
+        <p style="text-align:center;margin-top:18px;font-size:0.88rem;color:var(--text-muted);">
+          Already registered? <a href="login.html" style="color:var(--navy);font-weight:700;">Login Here →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      let selectedRole = 'customer';
+      let accountType = 'Customer';
+
+      window.IPHUI.initLocationDropdowns({
+        stateId: 'regState',
+        cityId: 'regCity',
+        statePlaceholder: 'Select State',
+        cityPlaceholder: 'Select City'
+      });
+
+      document.querySelectorAll('#regTypeTabs .search-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('#regTypeTabs .search-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          selectedRole = tab.dataset.regRole;
+          accountType = tab.dataset.accountType;
+          document.getElementById('agentExtraFields').style.display = accountType === 'Agent' ? 'block' : 'none';
+        });
+      });
+
+      document.getElementById('registerForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const res = window.IPHAuth.register({
+          name: document.getElementById('regName').value,
+          phone: document.getElementById('regPhone').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value,
+          state: document.getElementById('regState').value,
+          city: document.getElementById('regCity').value,
+          role: selectedRole,
+          accountType: accountType,
+          businessName: document.getElementById('regBusiness').value,
+          rera: document.getElementById('regRera').value
+        });
+        if (!res.ok) {
+          window.IPHApp.showToast(res.message, 'error');
+          return;
+        }
+        window.IPHApp.showToast('Demo account created and signed in!', 'success');
+        setTimeout(() => { window.location.href = window.IPHAuth.getDashboardUrl(res.user.role); }, 500);
+      });
+    });
+  </script>
+</body>
+</html>

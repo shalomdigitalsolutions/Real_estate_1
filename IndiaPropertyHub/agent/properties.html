@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Properties | Owner &amp; Agent Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px;">
+            <h1 style="color:var(--navy);font-size:1.3rem;">My Property Listings</h1>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <input type="text" id="agentPropSearch" class="form-control" style="height:38px;width:220px;" placeholder="Search title or city...">
+              <a href="add-property.html" class="btn btn-gold btn-sm">+ Add Property</a>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>City</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="agentPropTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editPropModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color:var(--navy);">Edit Property (Demo)</h3>
+        <button type="button" id="closeEditModal" style="font-size:1.4rem;">&times;</button>
+      </div>
+      <form id="editPropForm" class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="editPropId">
+        <div class="form-group"><label class="form-label">Title</label><input type="text" id="editPropTitle" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Price (INR ₹)</label><input type="number" id="editPropPrice" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Possession Status</label><input type="text" id="editPropPossession" class="form-control"></div>
+        <div class="modal-footer" style="padding:12px 0 0;border:none;">
+          <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    function renderAgentProps(q = '') {
+      const props = window.IPHStore.getProperties(true).filter(p => `${p.id} ${p.title} ${p.city} ${p.locality}`.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById('agentPropTableBody').innerHTML = props.map(p => `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(p.title)}</td>
+          <td>${window.IPHUI.escapeHtml(p.category)}</td>
+          <td>${window.IPHUI.escapeHtml(p.city)}</td>
+          <td><strong>${window.IPHUI.formatINR(p.price, p.priceType)}</strong></td>
+          <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="../property-details.html?id=${encodeURIComponent(p.id)}" class="btn btn-ghost btn-sm">View</a>
+              <button type="button" class="btn btn-outline btn-sm" data-edit-id="${p.id}">Edit</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-sold-id="${p.id}">${p.priceType === 'rent' ? 'Mark Rented' : 'Mark Sold'}</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del-id="${p.id}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-edit-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prop = window.IPHStore.getPropertyById(btn.dataset.editId);
+          document.getElementById('editPropId').value = prop.id;
+          document.getElementById('editPropTitle').value = prop.title;
+          document.getElementById('editPropPrice').value = prop.price;
+          document.getElementById('editPropPossession').value = prop.possession || '';
+          document.getElementById('editPropModal').classList.add('open');
+        });
+      });
+
+      document.querySelectorAll('[data-sold-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prop = window.IPHStore.getPropertyById(btn.dataset.soldId);
+          window.IPHStore.updateProperty(prop.id, { status: prop.priceType === 'rent' ? 'rented' : 'sold' });
+          window.IPHApp.showToast(`Updated ${prop.id} status.`, 'success');
+          renderAgentProps(document.getElementById('agentPropSearch').value);
+        });
+      });
+
+      document.querySelectorAll('[data-del-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (confirm('Delete this property listing from demo LocalStorage?')) {
+            window.IPHStore.deleteProperty(btn.dataset.delId);
+            window.IPHApp.showToast('Property deleted.', 'info');
+            renderAgentProps(document.getElementById('agentPropSearch').value);
+          }
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('agent', 'properties');
+      renderAgentProps();
+      document.getElementById('agentPropSearch').addEventListener('input', e => renderAgentProps(e.target.value));
+      document.getElementById('closeEditModal').addEventListener('click', () => document.getElementById('editPropModal').classList.remove('open'));
+      document.getElementById('editPropForm').addEventListener('submit', e => {
+        e.preventDefault();
+        window.IPHStore.updateProperty(document.getElementById('editPropId').value, {
+          title: document.getElementById('editPropTitle').value.trim(),
+          price: Number(document.getElementById('editPropPrice').value),
+          possession: document.getElementById('editPropPossession').value.trim()
+        });
+        document.getElementById('editPropModal').classList.remove('open');
+        window.IPHApp.showToast('Listing updated!', 'success');
+        renderAgentProps(document.getElementById('agentPropSearch').value);
+      });
+    });
+  </script>
+</body>
+</html>

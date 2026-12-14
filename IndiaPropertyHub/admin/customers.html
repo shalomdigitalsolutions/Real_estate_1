@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Management | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <div class="table-toolbar">
+            <h1 style="color:var(--navy);font-size:1.3rem;">Customer Management</h1>
+            <input type="text" id="custSearch" class="form-control" style="height:38px;width:240px;" placeholder="Search name, email, city...">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Name</th><th>Phone (+91)</th><th>Email</th><th>City</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admCustBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderCustomers(q = '') {
+      const users = window.IPHStore.getAll().users.filter(u => u.role === 'customer' && `${u.name} ${u.email} ${u.city}`.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById('admCustBody').innerHTML = users.map(u => `
+        <tr>
+          <td><strong>${u.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(u.name)}</td>
+          <td>${window.IPHUI.escapeHtml(u.phone)}</td>
+          <td>${window.IPHUI.escapeHtml(u.email)}</td>
+          <td>${window.IPHUI.escapeHtml(u.city || '-')}</td>
+          <td>${window.IPHUI.escapeHtml(u.joinedAt || '')}</td>
+          <td><span class="status-pill status-${u.status}">${u.status}</span></td>
+          <td>
+            <button type="button" class="btn ${u.status === 'blocked' ? 'btn-success' : 'btn-danger'} btn-sm" data-toggle-cust="${u.id}">
+              ${u.status === 'blocked' ? 'Unblock' : 'Block'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-toggle-cust]').forEach(b => b.addEventListener('click', () => {
+        const s = window.IPHStore.getAll();
+        const u = s.users.find(x => x.id === b.dataset.toggleCust);
+        if (u) {
+          u.status = u.status === 'blocked' ? 'active' : 'blocked';
+          window.IPHStore.saveAll(s);
+          window.IPHApp.showToast(`Customer ${u.name} is now ${u.status}.`, 'info');
+          renderCustomers(document.getElementById('custSearch').value);
+        }
+      }));
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('customers');
+      renderCustomers();
+      document.getElementById('custSearch').addEventListener('input', e => renderCustomers(e.target.value));
+    });
+  </script>
+</body>
+</html>

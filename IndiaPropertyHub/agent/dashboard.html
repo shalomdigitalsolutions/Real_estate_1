@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner &amp; Agent Dashboard | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="kpi-grid" id="agentKpiGrid"></div>
+
+        <div class="charts-grid-2" style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin-bottom:24px;">
+          <div class="card-box">
+            <h2 style="color:var(--navy);font-size:1.1rem;margin-bottom:14px;">Lead &amp; Enquiry Performance</h2>
+            <div style="height:240px;"><canvas id="agentLeadsChart"></canvas></div>
+          </div>
+          <div class="card-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <h2 style="color:var(--navy);font-size:1.1rem;">Recent Leads</h2>
+              <a href="enquiries.html" style="font-size:0.84rem;font-weight:700;color:var(--gold-hover);">Manage All →</a>
+            </div>
+            <div id="agentRecentLeads" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="color:var(--navy);font-size:1.1rem;">My Listing Status Overview</h2>
+            <a href="add-property.html" class="btn btn-gold btn-sm">+ Add New Property</a>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>City</th><th>Price (INR)</th><th>Approval Status</th><th>Action</th></tr></thead>
+              <tbody id="agentPropsPreview"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('agent', 'dashboard');
+      const s = window.IPHStore.getAll();
+      const active = s.properties.filter(p => p.status === 'active').length;
+      const pending = s.properties.filter(p => p.status === 'pending').length;
+
+      document.getElementById('agentKpiGrid').innerHTML = `
+        <div class="kpi-card"><div><div class="kpi-label">Active Listings</div><div class="kpi-value">${active}</div><div class="kpi-sub">Live on platform</div></div><div class="kpi-icon">🏢</div></div>
+        <div class="kpi-card"><div><div class="kpi-label">Pending Approval</div><div class="kpi-value">${pending}</div><div class="kpi-sub">In Admin queue</div></div><div class="kpi-icon">⏳</div></div>
+        <div class="kpi-card"><div><div class="kpi-label">Total Leads</div><div class="kpi-value">${s.enquiries.length}</div><div class="kpi-sub">Buyer &amp; tenant enquiries</div></div><div class="kpi-icon">📥</div></div>
+        <div class="kpi-card"><div><div class="kpi-label">Site Visits</div><div class="kpi-value">${s.siteVisits.length}</div><div class="kpi-sub">Scheduled tours</div></div><div class="kpi-icon">📅</div></div>
+      `;
+
+      document.getElementById('agentRecentLeads').innerHTML = s.enquiries.slice(0, 4).map(e => `
+        <div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
+          <div>
+            <strong style="color:var(--navy);font-size:0.9rem;">${window.IPHUI.escapeHtml(e.customerName)}</strong>
+            <div style="font-size:0.78rem;color:var(--text-muted);">${window.IPHUI.escapeHtml(e.propertyTitle)}</div>
+          </div>
+          <span class="status-pill status-${e.status.toLowerCase().replace(/\s+/g, '')}">${window.IPHUI.escapeHtml(e.status)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('agentPropsPreview').innerHTML = s.properties.slice(0, 5).map(p => `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(p.title)}</td>
+          <td>${window.IPHUI.escapeHtml(p.city)}</td>
+          <td><strong>${window.IPHUI.formatINR(p.price, p.priceType)}</strong></td>
+          <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+          <td><a href="../property-details.html?id=${encodeURIComponent(p.id)}" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+      `).join('');
+
+      if (typeof Chart !== 'undefined') {
+        new Chart(document.getElementById('agentLeadsChart'), {
+          type: 'line',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{ label: 'Monthly Enquiries', data: [14, 19, 24, 22, 31, 38], borderColor: '#142743', backgroundColor: 'rgba(198,155,88,0.2)', fill: true, tension: 0.35 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

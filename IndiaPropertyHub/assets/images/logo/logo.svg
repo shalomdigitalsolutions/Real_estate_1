@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 48" fill="none">
+  <rect x="2" y="4" width="40" height="40" rx="10" fill="#142743"/>
+  <path d="M12 32V19L22 11L32 19V32H25V24H19V32H12Z" fill="#C69B58"/>
+  <rect x="20" y="16" width="4" height="4" rx="0.8" fill="#FFFFFF"/>
+  <text x="52" y="25" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#142743" letter-spacing="-0.3">India<tspan fill="#C69B58">Property</tspan>Hub</text>
+  <text x="53" y="38" font-family="Inter, Arial, sans-serif" font-size="9.5" font-weight="600" fill="#5B6B82" letter-spacing="1.1">BUY · RENT · INVEST IN INDIA</text>
+</svg>

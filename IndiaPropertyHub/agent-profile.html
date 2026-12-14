@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Profile | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <a href="agents.html">Agents</a> <span>/</span> <span>Profile</span></div>
+      <h1 id="agentProfileHeading">Agent Profile</h1>
+    </div>
+  </section>
+
+  <main class="container section" style="padding-top:34px;">
+    <div class="card-box" id="agentProfileCard"></div>
+    <h2 class="section-title" style="margin:28px 0 18px;">Properties Listed by This Advisor</h2>
+    <div class="property-grid" id="agentListingsGrid"></div>
+  </main>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const id = new URLSearchParams(window.location.search).get('id') || 'AGT-101';
+      const store = window.IPHStore.getAll();
+      const agent = store.agents.find(a => a.id === id) || store.agents[0];
+      if (!agent) return;
+      document.getElementById('agentProfileHeading').textContent = `${agent.name} – ${agent.company}`;
+      document.getElementById('agentProfileCard').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+          <div style="display:flex;align-items:center;gap:18px;">
+            <div class="avatar-circle" style="width:70px;height:70px;font-size:1.4rem;">${window.IPHUI.escapeHtml(agent.name.slice(0, 2).toUpperCase())}</div>
+            <div>
+              <span class="status-pill status-${agent.status}">${agent.status}</span>
+              <h2 style="color:var(--navy);margin-top:6px;">${window.IPHUI.escapeHtml(agent.name)}</h2>
+              <div style="color:var(--gold-hover);font-weight:700;">${window.IPHUI.escapeHtml(agent.company)}</div>
+              <div style="font-size:0.88rem;color:var(--text-muted);margin-top:4px;">${window.IPHUI.escapeHtml(agent.city)}, ${window.IPHUI.escapeHtml(agent.state)} · RERA: ${window.IPHUI.escapeHtml(agent.rera)}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="tel:${agent.phone.replace(/\s+/g, '')}" class="btn btn-primary">Call ${window.IPHUI.escapeHtml(agent.phone)}</a>
+            <a href="mailto:${agent.email}" class="btn btn-outline">Email Advisor</a>
+          </div>
+        </div>
+        <div class="facts-grid" style="margin-top:20px;">
+          <div class="fact-item"><div class="fact-label">Experience</div><div class="fact-value">${window.IPHUI.escapeHtml(agent.experience)}</div></div>
+          <div class="fact-item"><div class="fact-label">Deals Closed</div><div class="fact-value">${agent.dealsClosed}+</div></div>
+          <div class="fact-item"><div class="fact-label">Rating</div><div class="fact-value">★ ${agent.rating} / 5.0</div></div>
+          <div class="fact-item"><div class="fact-label">Speciality</div><div class="fact-value" style="font-size:0.86rem;">${window.IPHUI.escapeHtml(agent.speciality)}</div></div>
+        </div>
+      `;
+      const props = store.properties.filter(p => p.status === 'active' && (p.agentId === agent.id || p.city === agent.city));
+      document.getElementById('agentListingsGrid').innerHTML = props.map(p => window.IPHUI.renderPropertyCard(p)).join('');
+    });
+  </script>
+</body>
+</html>

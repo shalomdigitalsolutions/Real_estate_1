@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <div class="table-toolbar">
+            <div>
+              <h1 style="color:var(--navy);font-size:1.3rem;">Payments &amp; Transactions (Demo Razorpay Log)</h1>
+              <p style="font-size:0.84rem;color:var(--text-muted);">Simulated INR transactions for Agent Subscriptions &amp; Builder Packages.</p>
+            </div>
+            <button type="button" id="exportPayCsv" class="btn btn-outline btn-sm">Export Payments CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Payment ID</th><th>Order ID</th><th>User</th><th>Plan</th><th>Amount (INR)</th><th>Method</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admPayBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderPayments() {
+      const pays = window.IPHStore.getAll().payments;
+      document.getElementById('admPayBody').innerHTML = pays.map(py => `
+        <tr>
+          <td><strong>${py.id}</strong></td>
+          <td><code>${py.orderId}</code></td>
+          <td>${window.IPHUI.escapeHtml(py.user)}</td>
+          <td>${window.IPHUI.escapeHtml(py.plan)}</td>
+          <td><strong>${window.IPHUI.formatINRFull(py.amount)}</strong></td>
+          <td>${window.IPHUI.escapeHtml(py.method)}</td>
+          <td>${py.date}</td>
+          <td><span class="status-pill status-${py.status}">${py.status}</span></td>
+          <td>
+            ${py.status === 'paid'
+              ? `<button type="button" class="btn btn-ghost btn-sm" data-refund="${py.id}">Mark Refunded</button>`
+              : '<span style="font-size:0.8rem;color:var(--text-muted);">Refunded</span>'}
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-refund]').forEach(btn => btn.addEventListener('click', () => {
+        const s = window.IPHStore.getAll();
+        const py = s.payments.find(x => x.id === btn.dataset.refund);
+        if (py) {
+          py.status = 'cancelled';
+          window.IPHStore.saveAll(s);
+          window.IPHApp.showToast(`Marked ${py.id} as refunded (demo).`, 'info');
+          renderPayments();
+        }
+      }));
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('payments');
+      renderPayments();
+      document.getElementById('exportPayCsv').addEventListener('click', () => {
+        const rows = window.IPHStore.getAll().payments.map(p => [p.id, p.orderId, p.user, p.plan, p.amount, p.method, p.date, p.status]);
+        window.IPHAdmin.exportCSV('indiapropertyhub-payments.csv', ['ID', 'OrderID', 'User', 'Plan', 'Amount_INR', 'Method', 'Date', 'Status'], rows);
+      });
+    });
+  </script>
+</body>
+</html>

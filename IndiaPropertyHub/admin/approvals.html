@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Approvals | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:6px;">Property Approval Queue</h1>
+          <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:18px;">Review newly submitted owner/agent listings before publishing them to the public marketplace.</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Property</th><th>Submitted By</th><th>Location</th><th>Price (INR)</th><th>RERA</th><th>Decision</th></tr></thead>
+              <tbody id="approvalsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderApprovals() {
+      const pending = window.IPHStore.getProperties(true).filter(p => p.status === 'pending');
+      const body = document.getElementById('approvalsBody');
+      if (!pending.length) {
+        body.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">All property submissions have been reviewed!</td></tr>';
+        return;
+      }
+      body.innerHTML = pending.map(p => `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td><a href="../property-details.html?id=${encodeURIComponent(p.id)}" style="color:var(--navy);font-weight:700;">${window.IPHUI.escapeHtml(p.title)}</a></td>
+          <td>${window.IPHUI.escapeHtml(p.ownerName)}<br><small>${window.IPHUI.escapeHtml(p.postedBy)}</small></td>
+          <td>${window.IPHUI.escapeHtml(p.locality)}, ${window.IPHUI.escapeHtml(p.city)}</td>
+          <td><strong>${window.IPHUI.formatINR(p.price, p.priceType)}</strong></td>
+          <td><code>${window.IPHUI.escapeHtml(p.rera || 'N/A')}</code></td>
+          <td>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-success btn-sm" data-app-yes="${p.id}">Approve</button>
+              <button type="button" class="btn btn-danger btn-sm" data-app-no="${p.id}">Reject</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-app-yes]').forEach(b => b.addEventListener('click', () => {
+        window.IPHStore.updateProperty(b.dataset.appYes, { status: 'active', verified: true });
+        window.IPHApp.showToast('Listing approved and published live!', 'success');
+        renderApprovals();
+        window.IPHAdmin.initAdminShell('approvals');
+      }));
+      document.querySelectorAll('[data-app-no]').forEach(b => b.addEventListener('click', () => {
+        window.IPHStore.updateProperty(b.dataset.appNo, { status: 'rejected' });
+        window.IPHApp.showToast('Listing rejected.', 'info');
+        renderApprovals();
+        window.IPHAdmin.initAdminShell('approvals');
+      }));
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('approvals');
+      renderApprovals();
+    });
+  </script>
+</body>
+</html>

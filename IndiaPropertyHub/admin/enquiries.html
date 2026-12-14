@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enquiry &amp; Site Visit Management | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="search-tabs" style="border:none;padding:0;margin-bottom:18px;" id="enqTabs">
+          <button type="button" class="search-tab active" data-tab="enquiries">Enquiries &amp; Leads</button>
+          <button type="button" class="search-tab" data-tab="visits">Site Visits</button>
+        </div>
+
+        <div class="card-box" id="enqPanel">
+          <div class="table-toolbar">
+            <h1 style="color:var(--navy);font-size:1.3rem;">All Platform Enquiries</h1>
+            <button type="button" id="exportEnqCsv" class="btn btn-outline btn-sm">Export Enquiries CSV</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Property</th><th>City</th><th>Status</th><th>Follow-up Note</th></tr></thead>
+              <tbody id="admEnqBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box" id="visitsPanel" style="display:none;">
+          <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:14px;">All Scheduled Site Visits</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Property</th><th>Visit Date</th><th>Slot</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admVisitBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    const LEAD_STATUSES = ['New', 'Contacted', 'Interested', 'Site Visit Scheduled', 'Negotiation', 'Converted', 'Closed', 'Not Interested'];
+    function renderAllCRM() {
+      const s = window.IPHStore.getAll();
+      document.getElementById('admEnqBody').innerHTML = s.enquiries.map(e => `
+        <tr>
+          <td><strong>${e.id}</strong><br><small>${e.date}</small></td>
+          <td>${window.IPHUI.escapeHtml(e.customerName)}<br><small>${window.IPHUI.escapeHtml(e.customerPhone)}</small></td>
+          <td>${window.IPHUI.escapeHtml(e.propertyTitle)}</td>
+          <td>${window.IPHUI.escapeHtml(e.city)}</td>
+          <td>
+            <select class="form-control" style="height:34px;" data-adm-enq="${e.id}">
+              ${LEAD_STATUSES.map(st => `<option value="${st}" ${e.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td>${window.IPHUI.escapeHtml(e.note || e.message)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admVisitBody').innerHTML = s.siteVisits.map(v => `
+        <tr>
+          <td><strong>${v.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(v.customerName)}<br><small>${window.IPHUI.escapeHtml(v.customerPhone)}</small></td>
+          <td>${window.IPHUI.escapeHtml(v.propertyTitle)}</td>
+          <td>${v.visitDate}</td>
+          <td>${v.timeSlot}</td>
+          <td><span class="status-pill status-${v.status}">${v.status}</span></td>
+          <td>
+            <button type="button" class="btn btn-success btn-sm" data-adm-vis="confirmed" data-id="${v.id}">Confirm</button>
+            <button type="button" class="btn btn-danger btn-sm" data-adm-vis="cancelled" data-id="${v.id}">Cancel</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-adm-enq]').forEach(sel => sel.addEventListener('change', () => {
+        window.IPHStore.updateEnquiry(sel.dataset.admEnq, { status: sel.value });
+        window.IPHApp.showToast('Lead status updated.', 'success');
+      }));
+      document.querySelectorAll('[data-adm-vis]').forEach(btn => btn.addEventListener('click', () => {
+        window.IPHStore.updateSiteVisit(btn.dataset.id, { status: btn.dataset.admVis });
+        window.IPHApp.showToast('Visit updated.', 'success');
+        renderAllCRM();
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      window.IPHAdmin.initAdminShell(tab === 'visits' ? 'visits' : 'enquiries');
+      renderAllCRM();
+      const tabs = document.querySelectorAll('#enqTabs .search-tab');
+      function switchTab(t) {
+        tabs.forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+        document.getElementById('enqPanel').style.display = t === 'enquiries' ? 'block' : 'none';
+        document.getElementById('visitsPanel').style.display = t === 'visits' ? 'block' : 'none';
+      }
+      tabs.forEach(x => x.addEventListener('click', () => switchTab(x.dataset.tab)));
+      if (tab === 'visits') switchTab('visits');
+      document.getElementById('exportEnqCsv').addEventListener('click', () => {
+        const rows = window.IPHStore.getAll().enquiries.map(e => [e.id, e.customerName, e.customerPhone, e.propertyTitle, e.city, e.status, e.date]);
+        window.IPHAdmin.exportCSV('indiapropertyhub-enquiries.csv', ['ID', 'Customer', 'Phone', 'Property', 'City', 'Status', 'Date'], rows);
+      });
+    });
+  </script>
+</body>
+</html>

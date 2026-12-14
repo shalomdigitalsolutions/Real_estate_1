@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banners, Ads &amp; Testimonials | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="search-tabs" style="border:none;padding:0;margin-bottom:18px;" id="mktTabs">
+          <button type="button" class="search-tab active" data-tab="banners">Banners</button>
+          <button type="button" class="search-tab" data-tab="ads">Advertisements</button>
+          <button type="button" class="search-tab" data-tab="testimonials">Testimonials</button>
+        </div>
+
+        <div class="card-box" id="panelBanners">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:14px;">Homepage Banners</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>CTA</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admBannersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box" id="panelAds" style="display:none;">
+          <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:14px;">Advertisement Placements</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Campaign</th><th>Placement</th><th>Client</th><th>Clicks</th><th>Status</th></tr></thead>
+              <tbody id="admAdsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box" id="panelTestimonials" style="display:none;">
+          <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:14px;">Customer Testimonials</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>City</th><th>Rating</th><th>Review</th></tr></thead>
+              <tbody id="admTestBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderMarketing() {
+      const s = window.IPHStore.getAll();
+      document.getElementById('admBannersBody').innerHTML = s.banners.map(b => `
+        <tr>
+          <td><strong>${b.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(b.title)}</td>
+          <td>${window.IPHUI.escapeHtml(b.ctaText)}</td>
+          <td><span class="status-pill status-${b.active ? 'active' : 'suspended'}">${b.active ? 'Enabled' : 'Disabled'}</span></td>
+          <td><button type="button" class="btn btn-outline btn-sm" data-toggle-ban="${b.id}">${b.active ? 'Disable' : 'Enable'}</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admAdsBody').innerHTML = s.ads.map(a => `
+        <tr>
+          <td><strong>${a.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(a.title)}</td>
+          <td>${window.IPHUI.escapeHtml(a.placement)}</td>
+          <td>${window.IPHUI.escapeHtml(a.client)}</td>
+          <td>${a.clicks}</td>
+          <td><span class="status-pill status-${a.status}">${a.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admTestBody').innerHTML = s.testimonials.map(t => `
+        <tr>
+          <td><strong>${window.IPHUI.escapeHtml(t.name)}</strong></td>
+          <td>${window.IPHUI.escapeHtml(t.city)}</td>
+          <td>${'★'.repeat(t.rating)}</td>
+          <td>${window.IPHUI.escapeHtml(t.review)}</td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-toggle-ban]').forEach(btn => btn.addEventListener('click', () => {
+        const st = window.IPHStore.getAll();
+        const b = st.banners.find(x => x.id === btn.dataset.toggleBan);
+        if (b) {
+          b.active = !b.active;
+          window.IPHStore.saveAll(st);
+          renderMarketing();
+        }
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      window.IPHAdmin.initAdminShell(tab === 'ads' ? 'ads' : (tab === 'testimonials' ? 'testimonials' : 'banners'));
+      renderMarketing();
+      const tabs = document.querySelectorAll('#mktTabs .search-tab');
+      function switchTab(t) {
+        tabs.forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+        document.getElementById('panelBanners').style.display = t === 'banners' ? 'block' : 'none';
+        document.getElementById('panelAds').style.display = t === 'ads' ? 'block' : 'none';
+        document.getElementById('panelTestimonials').style.display = t === 'testimonials' ? 'block' : 'none';
+      }
+      tabs.forEach(x => x.addEventListener('click', () => switchTab(x.dataset.tab)));
+      if (tab === 'ads' || tab === 'testimonials') switchTab(tab);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Management | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <div class="table-toolbar">
+            <div>
+              <h1 style="color:var(--navy);font-size:1.3rem;">Property Management</h1>
+              <p style="font-size:0.84rem;color:var(--text-muted);">Search, filter, approve, feature, edit or delete properties.</p>
+            </div>
+            <div class="table-search-group">
+              <input type="text" id="admPropSearch" class="form-control" style="height:38px;width:210px;" placeholder="Search ID, title, city...">
+              <select id="admPropStatus" class="form-control" style="height:38px;width:140px;">
+                <option value="">All Status</option>
+                <option value="active">Active</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+                <option value="sold">Sold</option>
+                <option value="rented">Rented</option>
+              </select>
+              <a href="../agent/add-property.html" class="btn btn-gold btn-sm">+ Add Property</a>
+              <button type="button" id="admExportProps" class="btn btn-outline btn-sm">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Title</th><th>City</th><th>Price (INR)</th><th>Featured</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admPropBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="admPropPagination"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="admEditModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 style="color:var(--navy);">Edit Property Details</h3>
+        <button type="button" id="admCloseEdit" style="font-size:1.4rem;">&times;</button>
+      </div>
+      <form id="admEditForm" class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <input type="hidden" id="admEditId">
+        <div class="form-group"><label class="form-label">Title</label><input type="text" id="admEditTitle" class="form-control" required></div>
+        <div class="form-group"><label class="form-label">Price (INR ₹)</label><input type="number" id="admEditPrice" class="form-control" required></div>
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="admEditStatus" class="form-control">
+            <option value="active">Active</option>
+            <option value="pending">Pending</option>
+            <option value="rejected">Rejected</option>
+            <option value="sold">Sold</option>
+            <option value="rented">Rented</option>
+            <option value="suspended">Suspended</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Save Property</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    let page = 1;
+    const perPage = 8;
+
+    function getFiltered() {
+      const q = document.getElementById('admPropSearch').value.toLowerCase();
+      const st = document.getElementById('admPropStatus').value;
+      return window.IPHStore.getProperties(true).filter(p => {
+        if (st && p.status !== st) return false;
+        if (q && !`${p.id} ${p.title} ${p.city} ${p.locality}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const list = getFiltered();
+      const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+      if (page > totalPages) page = totalPages;
+      const items = list.slice((page - 1) * perPage, page * perPage);
+
+      document.getElementById('admPropBody').innerHTML = items.map(p => `
+        <tr>
+          <td><strong>${p.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(p.title)}</td>
+          <td>${window.IPHUI.escapeHtml(p.city)}</td>
+          <td><strong>${window.IPHUI.formatINR(p.price, p.priceType)}</strong></td>
+          <td><button type="button" class="btn ${p.featured ? 'btn-gold' : 'btn-ghost'} btn-sm" data-feat="${p.id}">${p.featured ? '★ Featured' : 'Make Featured'}</button></td>
+          <td><span class="status-pill status-${p.status}">${p.status}</span></td>
+          <td>
+            <div class="action-btn-group">
+              <a href="../property-details.html?id=${encodeURIComponent(p.id)}" class="icon-action-btn" title="View">👁</a>
+              <button type="button" class="icon-action-btn approve" data-approve="${p.id}" title="Approve">✓</button>
+              <button type="button" class="icon-action-btn reject" data-reject="${p.id}" title="Reject">✕</button>
+              <button type="button" class="icon-action-btn" data-edit="${p.id}" title="Edit">✎</button>
+              <button type="button" class="icon-action-btn delete" data-del="${p.id}" title="Delete">🗑</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      let pagHtml = '';
+      for (let i = 1; i <= totalPages; i++) {
+        pagHtml += `<button type="button" class="page-btn ${i === page ? 'active' : ''}" data-pg="${i}">${i}</button>`;
+      }
+      document.getElementById('admPropPagination').innerHTML = totalPages > 1 ? pagHtml : '';
+      document.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => { page = Number(b.dataset.pg); renderTable(); }));
+
+      document.querySelectorAll('[data-feat]').forEach(b => b.addEventListener('click', () => {
+        const pr = window.IPHStore.getPropertyById(b.dataset.feat);
+        window.IPHStore.updateProperty(pr.id, { featured: !pr.featured });
+        renderTable();
+      }));
+      document.querySelectorAll('[data-approve]').forEach(b => b.addEventListener('click', () => {
+        window.IPHStore.updateProperty(b.dataset.approve, { status: 'active', verified: true });
+        window.IPHApp.showToast('Property approved!', 'success');
+        renderTable();
+      }));
+      document.querySelectorAll('[data-reject]').forEach(b => b.addEventListener('click', () => {
+        window.IPHStore.updateProperty(b.dataset.reject, { status: 'rejected' });
+        window.IPHApp.showToast('Property rejected.', 'info');
+        renderTable();
+      }));
+      document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+        if (confirm('Delete this property from LocalStorage?')) {
+          window.IPHStore.deleteProperty(b.dataset.del);
+          renderTable();
+        }
+      }));
+      document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
+        const pr = window.IPHStore.getPropertyById(b.dataset.edit);
+        document.getElementById('admEditId').value = pr.id;
+        document.getElementById('admEditTitle').value = pr.title;
+        document.getElementById('admEditPrice').value = pr.price;
+        document.getElementById('admEditStatus').value = pr.status;
+        document.getElementById('admEditModal').classList.add('open');
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('properties');
+      renderTable();
+      document.getElementById('admPropSearch').addEventListener('input', () => { page = 1; renderTable(); });
+      document.getElementById('admPropStatus').addEventListener('change', () => { page = 1; renderTable(); });
+      document.getElementById('admCloseEdit').addEventListener('click', () => document.getElementById('admEditModal').classList.remove('open'));
+      document.getElementById('admEditForm').addEventListener('submit', e => {
+        e.preventDefault();
+        window.IPHStore.updateProperty(document.getElementById('admEditId').value, {
+          title: document.getElementById('admEditTitle').value.trim(),
+          price: Number(document.getElementById('admEditPrice').value),
+          status: document.getElementById('admEditStatus').value
+        });
+        document.getElementById('admEditModal').classList.remove('open');
+        window.IPHApp.showToast('Property updated!', 'success');
+        renderTable();
+      });
+      document.getElementById('admExportProps').addEventListener('click', () => {
+        const rows = getFiltered().map(p => [p.id, p.title, p.category, p.type, p.city, p.state, p.price, p.status]);
+        window.IPHAdmin.exportCSV('indiapropertyhub-properties.csv', ['ID', 'Title', 'Category', 'Type', 'City', 'State', 'Price_INR', 'Status'], rows);
+      });
+    });
+  </script>
+</body>
+</html>

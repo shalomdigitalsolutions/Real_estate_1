@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Visits | Owner &amp; Agent Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:16px;">Scheduled Site Visits</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Property</th><th>Date (DD-MM-YYYY)</th><th>Time Slot</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="agentVisitBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    function renderVisits() {
+      const visits = window.IPHStore.getAll().siteVisits;
+      document.getElementById('agentVisitBody').innerHTML = visits.map(v => `
+        <tr>
+          <td><strong>${v.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(v.customerName)}<br><small>${window.IPHUI.escapeHtml(v.customerPhone)}</small></td>
+          <td>${window.IPHUI.escapeHtml(v.propertyTitle)}</td>
+          <td>${window.IPHUI.escapeHtml(v.visitDate)}</td>
+          <td>${window.IPHUI.escapeHtml(v.timeSlot)}</td>
+          <td><span class="status-pill status-${v.status}">${v.status}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-success btn-sm" data-visit-act="confirmed" data-id="${v.id}">Confirm</button>
+              <button type="button" class="btn btn-danger btn-sm" data-visit-act="cancelled" data-id="${v.id}">Cancel</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-visit-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.IPHStore.updateSiteVisit(btn.dataset.id, { status: btn.dataset.visitAct });
+          window.IPHApp.showToast(`Visit ${btn.dataset.visitAct}`, 'success');
+          renderVisits();
+        });
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('agent', 'site-visits');
+      renderVisits();
+    });
+  </script>
+</body>
+</html>

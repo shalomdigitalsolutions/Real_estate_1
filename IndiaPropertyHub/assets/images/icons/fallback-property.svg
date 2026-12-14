@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#E8EEF5"/>
+  <rect x="220" y="110" width="200" height="160" rx="12" fill="#142743" opacity="0.12"/>
+  <path d="M250 235V165L320 118L390 165V235H345V190H295V235H250Z" fill="#142743" opacity="0.35"/>
+  <circle cx="320" cy="152" r="10" fill="#C69B58"/>
+  <text x="320" y="285" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#142743">IndiaPropertyHub</text>
+  <text x="320" y="310" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" fill="#5B6B82">Indian Property Preview</text>
+</svg>

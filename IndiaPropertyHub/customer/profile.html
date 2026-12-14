@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile &amp; Account Settings | Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box" style="max-width:680px;">
+          <h2 style="color:var(--navy);margin-bottom:16px;">My Profile (Demo LocalStorage)</h2>
+          <form id="custProfileForm" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="form-grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="profName" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Mobile (+91)</label>
+                <input type="tel" id="profPhone" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="profEmail" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">City</label>
+                <input type="text" id="profCity" class="form-control" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Save Profile Changes</button>
+          </form>
+        </div>
+
+        <div class="card-box" style="max-width:680px;">
+          <h2 style="color:var(--navy);margin-bottom:14px;">Change Demo Password</h2>
+          <form id="custPwdForm" style="display:flex;flex-direction:column;gap:12px;">
+            <input type="password" id="newPwd" class="form-control" minlength="6" placeholder="New Demo Password (min 6 chars)" required>
+            <button type="submit" class="btn btn-outline" style="align-self:flex-start;">Update Password</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('customer', 'profile');
+      const session = window.IPHAuth.getSession();
+      document.getElementById('profName').value = session.name;
+      document.getElementById('profPhone').value = session.phone;
+      document.getElementById('profEmail').value = session.email;
+      document.getElementById('profCity').value = session.city;
+
+      document.getElementById('custProfileForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.IPHAuth.validateIndianPhone(document.getElementById('profPhone').value)) {
+          window.IPHApp.showToast('Enter a valid +91 mobile number.', 'error');
+          return;
+        }
+        const s = window.IPHStore.getAll();
+        const u = s.users.find(x => x.id === session.id);
+        if (u) {
+          u.name = document.getElementById('profName').value.trim();
+          u.phone = document.getElementById('profPhone').value.trim();
+          u.email = document.getElementById('profEmail').value.trim();
+          u.city = document.getElementById('profCity').value.trim();
+          window.IPHStore.saveAll(s);
+          window.IPHAuth.setSession(u);
+          window.IPHApp.showToast('Demo profile updated!', 'success');
+        }
+      });
+
+      document.getElementById('custPwdForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const s = window.IPHStore.getAll();
+        const u = s.users.find(x => x.id === session.id);
+        if (u) {
+          u.password = document.getElementById('newPwd').value;
+          window.IPHStore.saveAll(s);
+          window.IPHApp.showToast('Demo password updated in LocalStorage.', 'success');
+          e.target.reset();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enquiries &amp; Leads | Owner &amp; Agent Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:16px;">Enquiries &amp; Lead Pipeline</h1>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Customer</th><th>Property</th><th>Message</th><th>Lead Status</th><th>Internal Note</th></tr></thead>
+              <tbody id="agentEnqBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    const STATUSES = ['New', 'Contacted', 'Interested', 'Site Visit Scheduled', 'Negotiation', 'Converted', 'Closed', 'Not Interested'];
+    function renderAgentEnqs() {
+      const list = window.IPHStore.getAll().enquiries;
+      document.getElementById('agentEnqBody').innerHTML = list.map(e => `
+        <tr>
+          <td><strong>${e.id}</strong><br><small>${e.date}</small></td>
+          <td><strong>${window.IPHUI.escapeHtml(e.customerName)}</strong><br><small>${window.IPHUI.escapeHtml(e.customerPhone)}</small></td>
+          <td>${window.IPHUI.escapeHtml(e.propertyTitle)}</td>
+          <td style="max-width:240px;">${window.IPHUI.escapeHtml(e.message)}</td>
+          <td>
+            <select class="form-control" style="height:36px;min-width:155px;" data-enq-status="${e.id}">
+              ${STATUSES.map(st => `<option value="${st}" ${e.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <input type="text" class="form-control" style="height:36px;min-width:160px;" value="${window.IPHUI.escapeHtml(e.note || '')}" id="note-${e.id}" placeholder="Add follow-up note">
+              <button type="button" class="btn btn-primary btn-sm" data-save-note="${e.id}">Save</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-enq-status]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          window.IPHStore.updateEnquiry(sel.dataset.enqStatus, { status: sel.value });
+          window.IPHApp.showToast(`Lead status updated to ${sel.value}`, 'success');
+        });
+      });
+
+      document.querySelectorAll('[data-save-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = document.getElementById(`note-${btn.dataset.saveNote}`).value;
+          window.IPHStore.updateEnquiry(btn.dataset.saveNote, { note: val });
+          window.IPHApp.showToast('Follow-up note saved!', 'success');
+        });
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('agent', 'enquiries');
+      renderAgentEnqs();
+    });
+  </script>
+</body>
+</html>

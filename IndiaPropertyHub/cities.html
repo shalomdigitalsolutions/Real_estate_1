@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Popular Indian Cities | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Popular Cities</span></div>
+      <h1>Explore Real Estate Across India’s Top Cities</h1>
+      <p>Select any city or browse our nationwide database covering 28 States and 8 Union Territories.</p>
+    </div>
+  </section>
+  <main class="container section">
+    <div class="projects-grid" id="citiesDetailedGrid"></div>
+  </main>
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const cities = window.IPHStore.getAll().cities;
+      document.getElementById('citiesDetailedGrid').innerHTML = cities.map(c => `
+        <article class="project-card">
+          <div class="project-media">
+            <img src="${window.IPHUI.resolveAsset(c.image)}" alt="${window.IPHUI.escapeHtml(c.name)}">
+            <div class="badge-row"><span class="badge badge-sale">${window.IPHUI.escapeHtml(c.state)}</span></div>
+          </div>
+          <div class="project-body">
+            <h2 class="project-name">${window.IPHUI.escapeHtml(c.name)}</h2>
+            <div class="project-price">${window.IPHUI.escapeHtml(c.count)}</div>
+            <p class="project-meta">Key Micro-markets: ${window.IPHUI.escapeHtml(c.tagline)}</p>
+            <div style="margin-top:auto;padding-top:12px;">
+              <a href="property-listing.html?city=${encodeURIComponent(c.name)}" class="btn btn-primary btn-sm" style="width:100%;">View ${window.IPHUI.escapeHtml(c.name)} Properties</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

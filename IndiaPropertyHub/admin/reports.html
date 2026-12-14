@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; Analytics | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="card-box">
+          <h1 style="color:var(--navy);font-size:1.3rem;margin-bottom:8px;">Reports &amp; CSV Exports</h1>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:18px;">Download real-time snapshots of your LocalStorage demo dataset as CSV reports.</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="repProps">Export Properties CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="repCust">Export Customers CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="repAgents">Export Agents CSV</button>
+            <button type="button" class="btn btn-outline btn-sm" id="repEnq">Export Enquiries CSV</button>
+            <button type="button" class="btn btn-gold btn-sm" id="repPay">Export Revenue CSV</button>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h2 style="color:var(--navy);font-size:1.1rem;margin-bottom:14px;">Revenue Trend (INR ₹)</h2>
+          <div class="chart-canvas-wrap"><canvas id="revenueChart"></canvas></div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHAdmin.initAdminShell('reports');
+      const s = window.IPHStore.getAll();
+      document.getElementById('repProps').addEventListener('click', () => window.IPHAdmin.exportCSV('properties-report.csv', ['ID', 'Title', 'City', 'Price', 'Status'], s.properties.map(p => [p.id, p.title, p.city, p.price, p.status])));
+      document.getElementById('repCust').addEventListener('click', () => window.IPHAdmin.exportCSV('customers-report.csv', ['ID', 'Name', 'Phone', 'Email', 'City'], s.users.filter(u => u.role === 'customer').map(u => [u.id, u.name, u.phone, u.email, u.city])));
+      document.getElementById('repAgents').addEventListener('click', () => window.IPHAdmin.exportCSV('agents-report.csv', ['ID', 'Name', 'Company', 'City', 'RERA', 'Status'], s.agents.map(a => [a.id, a.name, a.company, a.city, a.rera, a.status])));
+      document.getElementById('repEnq').addEventListener('click', () => window.IPHAdmin.exportCSV('enquiries-report.csv', ['ID', 'Customer', 'Property', 'City', 'Status', 'Date'], s.enquiries.map(e => [e.id, e.customerName, e.propertyTitle, e.city, e.status, e.date])));
+      document.getElementById('repPay').addEventListener('click', () => window.IPHAdmin.exportCSV('revenue-report.csv', ['ID', 'User', 'Plan', 'Amount_INR', 'Date', 'Status'], s.payments.map(p => [p.id, p.user, p.plan, p.amount, p.date, p.status])));
+
+      if (typeof Chart !== 'undefined') {
+        new Chart(document.getElementById('revenueChart'), {
+          type: 'bar',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [{ label: 'Revenue (INR)', data: [12000, 18990, 24500, 21990, 32990, 15997], backgroundColor: '#C69B58', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

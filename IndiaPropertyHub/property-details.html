@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Details | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+
+  <section class="page-banner" style="padding:26px 0;">
+    <div class="container">
+      <div class="breadcrumb" id="detailBreadcrumb">
+        <a href="index.html">Home</a> <span>/</span> <a href="property-listing.html">Properties</a> <span>/</span> <span>Details</span>
+      </div>
+      <div id="detailBannerTitle">
+        <h1>Loading Property...</h1>
+      </div>
+    </div>
+  </section>
+
+  <main class="container details-layout" id="detailMainWrap"></main>
+
+  <section class="section section-white" style="padding:48px 0;">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Recommended For You</span>
+          <h2 class="section-title">Similar Indian Properties</h2>
+        </div>
+        <a href="property-listing.html" class="btn btn-outline btn-sm">Explore More →</a>
+      </div>
+      <div class="property-grid" id="similarPropertiesGrid"></div>
+    </div>
+  </section>
+
+  <div id="iph-footer"></div>
+
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id') || 'IPH-10001';
+      const store = window.IPHStore.getAll();
+      const prop = store.properties.find(p => p.id === id) || store.properties[0];
+      if (!prop) return;
+
+      document.title = `${prop.title} | IndiaPropertyHub`;
+      const esc = window.IPHUI.escapeHtml;
+      const fallback = window.IPHUI.resolveAsset('assets/images/icons/fallback-property.svg');
+      const imgs = (prop.images && prop.images.length ? prop.images : ['assets/images/properties/hyd-gachibowli-apt.jpg']).map(i => window.IPHUI.resolveAsset(i));
+      const isFav = store.favourites.includes(prop.id);
+      const isComp = store.comparisons.includes(prop.id);
+      const psf = prop.area > 0 && prop.priceType !== 'rent'
+        ? `₹${Math.round(prop.price / prop.area).toLocaleString('en-IN')} / ${prop.areaUnit}`
+        : 'Monthly Rental';
+      const whatsappNum = (prop.ownerPhone || '+91 98490 11223').replace(/[^\d]/g, '');
+      const whatsappText = encodeURIComponent(`Hi, I am interested in ${prop.title} (${prop.id}) listed on IndiaPropertyHub.`);
+      const session = window.IPHAuth.getSession();
+
+      document.getElementById('detailBreadcrumb').innerHTML = `
+        <a href="index.html">Home</a> <span>/</span>
+        <a href="property-listing.html?city=${encodeURIComponent(prop.city)}">${esc(prop.city)}</a> <span>/</span>
+        <span>${esc(prop.id)}</span>
+      `;
+      document.getElementById('detailBannerTitle').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+              <span class="badge badge-featured">${esc(prop.category)}</span>
+              <span class="badge badge-sale">${esc(prop.type)}</span>
+              ${prop.verified ? '<span class="badge badge-verified">RERA / Verified</span>' : ''}
+            </div>
+            <h1>${esc(prop.title)}</h1>
+            <p>${esc(prop.address || (prop.locality + ', ' + prop.city + ', ' + prop.state + ' - ' + prop.pin))}</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.9rem;font-weight:800;color:#F3D59B;">${window.IPHUI.formatINR(prop.price, prop.priceType)}</div>
+            <div style="font-size:0.84rem;color:#CBD5E1;">${esc(psf)} · Property ID: ${esc(prop.id)}</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('detailMainWrap').innerHTML = `
+        <div>
+          <div class="card-box">
+            <div class="gallery-main">
+              <img id="mainGalleryImg" src="${imgs[0]}" alt="${esc(prop.title)}" onerror="this.onerror=null;this.src='${fallback}';">
+            </div>
+            <div class="gallery-thumbs">
+              ${imgs.map((src, idx) => `
+                <button type="button" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-img-src="${src}">
+                  <img src="${src}" alt="Gallery photo ${idx + 1}" onerror="this.onerror=null;this.src='${fallback}';">
+                </button>
+              `).join('')}
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+              <button type="button" class="btn btn-outline btn-sm" data-fav-id="${prop.id}">${isFav ? '♥ Saved in Favourites' : '♡ Save Property'}</button>
+              <button type="button" class="btn btn-outline btn-sm ${isComp ? 'active' : ''}" data-compare-id="${prop.id}">${isComp ? '✓ Compared' : '+ Compare Property'}</button>
+              <a href="https://wa.me/${whatsappNum}?text=${whatsappText}" target="_blank" rel="noopener" class="btn btn-success btn-sm">WhatsApp Owner / Agent</a>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h2 style="color:var(--navy);font-size:1.2rem;margin-bottom:14px;">Key Property Specifications</h2>
+            <div class="facts-grid">
+              <div class="fact-item"><div class="fact-label">Property ID</div><div class="fact-value">${esc(prop.id)}</div></div>
+              <div class="fact-item"><div class="fact-label">Configuration</div><div class="fact-value">${prop.bhk > 0 ? prop.bhk + ' BHK' : esc(prop.type)}</div></div>
+              <div class="fact-item"><div class="fact-label">Bathrooms</div><div class="fact-value">${prop.bathrooms || 'N/A'}</div></div>
+              <div class="fact-item"><div class="fact-label">Built-up Area</div><div class="fact-value">${prop.area.toLocaleString('en-IN')} ${esc(prop.areaUnit)}</div></div>
+              <div class="fact-item"><div class="fact-label">Carpet Area</div><div class="fact-value">${(prop.carpetArea || Math.round(prop.area * 0.82)).toLocaleString('en-IN')} ${esc(prop.areaUnit)}</div></div>
+              <div class="fact-item"><div class="fact-label">Floor</div><div class="fact-value">${esc(prop.floor || 'Ground')}</div></div>
+              <div class="fact-item"><div class="fact-label">Furnishing</div><div class="fact-value">${esc(prop.furnishing || 'Unfurnished')}</div></div>
+              <div class="fact-item"><div class="fact-label">Parking</div><div class="fact-value">${esc(prop.parking || 'Available')}</div></div>
+              <div class="fact-item"><div class="fact-label">Property Age</div><div class="fact-value">${esc(prop.age || 'New')}</div></div>
+              <div class="fact-item"><div class="fact-label">Possession</div><div class="fact-value">${esc(prop.possession || 'Ready to Move')}</div></div>
+              <div class="fact-item"><div class="fact-label">Maintenance</div><div class="fact-value">${prop.maintenance ? window.IPHUI.formatINRFull(prop.maintenance) + '/mo' : 'Included'}</div></div>
+              <div class="fact-item"><div class="fact-label">RERA Details</div><div class="fact-value" style="font-size:0.82rem;word-break:break-word;">${esc(prop.rera || 'N/A')}</div></div>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h2 style="color:var(--navy);font-size:1.2rem;margin-bottom:10px;">About This Property</h2>
+            <p style="color:var(--text-muted);line-height:1.7;">${esc(prop.description)}</p>
+            <div style="margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:10px;border:1px solid var(--border);font-size:0.88rem;">
+              <strong>Full Indian Address:</strong> ${esc(prop.address || `${prop.locality}, ${prop.city}, ${prop.district}, ${prop.state} - ${prop.pin}`)}
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h2 style="color:var(--navy);font-size:1.2rem;margin-bottom:14px;">Amenities &amp; Community Features</h2>
+            <div class="amenity-pills">
+              ${(prop.amenities || []).map(a => `<span class="amenity-pill">✓ ${esc(a)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h2 style="color:var(--navy);font-size:1.2rem;margin-bottom:10px;">Location &amp; Connectivity (${esc(prop.locality)}, ${esc(prop.city)})</h2>
+            <div style="background:linear-gradient(135deg,#E8EEF5,#F5F7FA);border:1px solid var(--border);border-radius:12px;padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+              <div>
+                <strong style="color:var(--navy);display:block;font-size:1rem;">${esc(prop.locality)}, ${esc(prop.city)}, ${esc(prop.state)} - ${esc(prop.pin)}</strong>
+                <span style="font-size:0.86rem;color:var(--text-muted);">District: ${esc(prop.district)} · Country: India</span>
+              </div>
+              <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(prop.locality + ' ' + prop.city + ' ' + prop.state + ' India')}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Open in Google Maps ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card-box">
+            <div style="display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px;">
+              <div class="avatar-circle">${esc((prop.ownerName || 'IP').slice(0, 2).toUpperCase())}</div>
+              <div>
+                <span class="badge badge-sale" style="margin-bottom:4px;">${esc(prop.postedBy || 'Owner')}</span>
+                <strong style="display:block;color:var(--navy);">${esc(prop.ownerName)}</strong>
+                <span style="font-size:0.84rem;color:var(--text-muted);">${esc(prop.ownerPhone)}</span>
+              </div>
+            </div>
+
+            <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:12px;">Contact Owner / Send Enquiry</h3>
+            <form id="detailEnquiryForm" style="display:flex;flex-direction:column;gap:12px;">
+              <input type="text" id="enqName" class="form-control" placeholder="Your Full Name *" value="${esc(session ? session.name : '')}" required>
+              <input type="tel" id="enqPhone" class="form-control" placeholder="+91 98765 43210 *" value="${esc(session ? session.phone : '')}" required>
+              <input type="email" id="enqEmail" class="form-control" placeholder="Email Address *" value="${esc(session ? session.email : '')}" required>
+              <textarea id="enqMsg" class="form-control" rows="3" required>Hi, I am interested in ${esc(prop.title)} (${esc(prop.id)}). Please share price &amp; availability details.</textarea>
+              <button type="submit" class="btn btn-gold" style="width:100%;">Send Enquiry</button>
+            </form>
+          </div>
+
+          <div class="card-box">
+            <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:12px;">Schedule a Site Visit</h3>
+            <form id="detailVisitForm" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="form-group">
+                <label class="form-label">Preferred Date</label>
+                <input type="date" id="visitDate" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Time Slot</label>
+                <select id="visitSlot" class="form-control">
+                  <option>10:00 AM - 11:00 AM</option>
+                  <option>11:00 AM - 12:00 PM</option>
+                  <option>03:00 PM - 04:00 PM</option>
+                  <option>04:30 PM - 05:30 PM</option>
+                </select>
+              </div>
+              <input type="tel" id="visitPhone" class="form-control" placeholder="Your +91 Mobile Number *" value="${esc(session ? session.phone : '')}" required>
+              <input type="text" id="visitNotes" class="form-control" placeholder="Notes (e.g. Family visit, cab pickup)">
+              <button type="submit" class="btn btn-primary" style="width:100%;">Confirm Site Visit</button>
+            </form>
+          </div>
+        </aside>
+      `;
+
+      // Gallery switching
+      document.querySelectorAll('.gallery-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.gallery-thumb').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('mainGalleryImg').src = btn.dataset.imgSrc;
+        });
+      });
+
+      // Enquiry submit
+      document.getElementById('detailEnquiryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('enqPhone').value;
+        if (!window.IPHAuth.validateIndianPhone(phone)) {
+          window.IPHApp.showToast('Please enter a valid +91 Indian mobile number.', 'error');
+          return;
+        }
+        window.IPHStore.addEnquiry({
+          propertyId: prop.id,
+          propertyTitle: prop.title,
+          city: prop.city,
+          customerName: document.getElementById('enqName').value.trim(),
+          customerPhone: phone.trim(),
+          customerEmail: document.getElementById('enqEmail').value.trim(),
+          agentId: prop.agentId || 'AGT-101',
+          message: document.getElementById('enqMsg').value.trim()
+        });
+        window.IPHApp.showToast('Enquiry sent! View it anytime in Customer Portal.', 'success');
+      });
+
+      // Site visit submit
+      const dateInput = document.getElementById('visitDate');
+      dateInput.value = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10);
+      document.getElementById('detailVisitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const phone = document.getElementById('visitPhone').value;
+        if (!window.IPHAuth.validateIndianPhone(phone)) {
+          window.IPHApp.showToast('Enter a valid +91 mobile number.', 'error');
+          return;
+        }
+        window.IPHStore.addSiteVisit({
+          propertyId: prop.id,
+          propertyTitle: prop.title,
+          customerName: session ? session.name : 'Guest Buyer',
+          customerPhone: phone.trim(),
+          agentId: prop.agentId || 'AGT-101',
+          visitDate: window.IPHUI.formatDateDDMMYYYY(dateInput.value),
+          timeSlot: document.getElementById('visitSlot').value,
+          notes: document.getElementById('visitNotes').value.trim()
+        });
+        window.IPHApp.showToast('Site visit scheduled! Track it in My Enquiries & Visits.', 'success');
+      });
+
+      // Similar Properties
+      const similar = store.properties.filter(p => p.status === 'active' && p.id !== prop.id && (p.city === prop.city || p.category === prop.category)).slice(0, 4);
+      document.getElementById('similarPropertiesGrid').innerHTML = similar.map(p => window.IPHUI.renderPropertyCard(p)).join('');
+    });
+  </script>
+</body>
+</html>

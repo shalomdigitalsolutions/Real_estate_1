@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent, Builder &amp; RERA Management | Super Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="adminOverlay"></div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar"></aside>
+    <div class="admin-main">
+      <header class="admin-topbar" id="adminTopbar"></header>
+      <main class="admin-content">
+        <div class="search-tabs" style="border:none;padding:0;margin-bottom:18px;" id="agentTabs">
+          <button type="button" class="search-tab active" data-tab="agents">Agents &amp; RERA Verification</button>
+          <button type="button" class="search-tab" data-tab="builders">Builders Directory</button>
+        </div>
+
+        <div class="card-box" id="tabAgentsPanel">
+          <div class="table-toolbar">
+            <h1 style="color:var(--navy);font-size:1.3rem;">Agent &amp; RERA Management</h1>
+            <input type="text" id="agSearch" class="form-control" style="height:38px;width:230px;" placeholder="Search agent, city, RERA...">
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Agent &amp; Firm</th><th>City</th><th>RERA ID</th><th>Deals</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="admAgentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-box" id="tabBuildersPanel" style="display:none;">
+          <h2 style="color:var(--navy);font-size:1.3rem;margin-bottom:14px;">Builder Management</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Builder Name</th><th>City</th><th>Projects</th><th>RERA ID</th><th>Status</th></tr></thead>
+              <tbody id="admBuildersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/admin.js"></script>
+  <script>
+    function renderAgents(q = '') {
+      const s = window.IPHStore.getAll();
+      const agents = s.agents.filter(a => `${a.name} ${a.company} ${a.city} ${a.rera}`.toLowerCase().includes(q.toLowerCase()));
+      document.getElementById('admAgentsBody').innerHTML = agents.map(a => `
+        <tr>
+          <td><strong>${a.id}</strong></td>
+          <td><strong>${window.IPHUI.escapeHtml(a.name)}</strong><br><small>${window.IPHUI.escapeHtml(a.company)}</small></td>
+          <td>${window.IPHUI.escapeHtml(a.city)}</td>
+          <td><code>${window.IPHUI.escapeHtml(a.rera)}</code></td>
+          <td>${a.dealsClosed}</td>
+          <td><span class="status-pill status-${a.status}">${a.status}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-success btn-sm" data-ag-act="verified" data-id="${a.id}">Verify</button>
+              <button type="button" class="btn btn-danger btn-sm" data-ag-act="suspended" data-id="${a.id}">Suspend</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admBuildersBody').innerHTML = s.builders.map(b => `
+        <tr>
+          <td><strong>${b.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(b.name)}</td>
+          <td>${window.IPHUI.escapeHtml(b.city)}</td>
+          <td>${b.projects}</td>
+          <td><code>${window.IPHUI.escapeHtml(b.rera)}</code></td>
+          <td><span class="status-pill status-${b.status}">${b.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-ag-act]').forEach(btn => btn.addEventListener('click', () => {
+        const st = window.IPHStore.getAll();
+        const ag = st.agents.find(x => x.id === btn.dataset.id);
+        if (ag) {
+          ag.status = btn.dataset.agAct;
+          window.IPHStore.saveAll(st);
+          window.IPHApp.showToast(`Agent ${ag.name} marked ${ag.status}.`, 'success');
+          renderAgents(document.getElementById('agSearch').value);
+        }
+      }));
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      window.IPHAdmin.initAdminShell(tabParam === 'builders' ? 'builders' : (tabParam === 'rera' ? 'rera' : 'agents'));
+      renderAgents();
+      document.getElementById('agSearch').addEventListener('input', e => renderAgents(e.target.value));
+
+      const tabs = document.querySelectorAll('#agentTabs .search-tab');
+      function switchTab(t) {
+        tabs.forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+        document.getElementById('tabAgentsPanel').style.display = t === 'agents' ? 'block' : 'none';
+        document.getElementById('tabBuildersPanel').style.display = t === 'builders' ? 'block' : 'none';
+      }
+      tabs.forEach(x => x.addEventListener('click', () => switchTab(x.dataset.tab)));
+      if (tabParam === 'builders') switchTab('builders');
+    });
+  </script>
+</body>
+</html>

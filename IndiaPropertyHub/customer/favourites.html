@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Properties | Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+          <h1 style="color:var(--navy);font-size:1.4rem;">Saved Properties</h1>
+          <a href="../compare-properties.html" class="btn btn-outline btn-sm">Compare Shortlisted</a>
+        </div>
+        <div class="property-grid property-grid-3" id="custFavGrid"></div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    function renderCustFavs() {
+      const s = window.IPHStore.getAll();
+      const items = s.favourites.map(id => s.properties.find(p => p.id === id)).filter(Boolean);
+      const grid = document.getElementById('custFavGrid');
+      grid.innerHTML = items.length
+        ? items.map(p => window.IPHUI.renderPropertyCard(p)).join('')
+        : '<div class="empty-state" style="grid-column:1 / -1;"><h3>No Saved Properties</h3><a href="../property-listing.html" class="btn btn-primary btn-sm" style="margin-top:12px;">Explore Properties</a></div>';
+    }
+    window.onFavouritesChanged = renderCustFavs;
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('customer', 'favourites');
+      renderCustFavs();
+    });
+  </script>
+</body>
+</html>

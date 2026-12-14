@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Properties | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Compare Properties</span></div>
+      <h1>Compare Indian Properties Side-by-Side</h1>
+      <p>Evaluate INR price, carpet area, BHK, RERA status, furnishing and amenities across up to 4 properties.</p>
+    </div>
+  </section>
+
+  <main class="container section" style="padding-top:34px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+      <a href="property-listing.html" class="btn btn-outline btn-sm">+ Add More Properties</a>
+      <button type="button" id="clearComparePageBtn" class="btn btn-ghost btn-sm">Clear Comparison</button>
+    </div>
+    <div id="compareMount" class="card-box table-wrap"></div>
+  </main>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    function renderCompareTable() {
+      const store = window.IPHStore.getAll();
+      const items = store.comparisons.map(id => store.properties.find(p => p.id === id)).filter(Boolean);
+      const mount = document.getElementById('compareMount');
+      if (!items.length) {
+        mount.innerHTML = `<div class="empty-state"><h3>No Properties Selected for Comparison</h3><p style="color:var(--text-muted);margin:8px 0 16px;">Click "+ Compare" on any property card to compare up to 4 listings side-by-side.</p><a href="property-listing.html" class="btn btn-primary btn-sm">Browse Properties</a></div>`;
+        return;
+      }
+      const rows = [
+        { label: 'Category / Type', fn: p => `${p.category} · ${p.type}` },
+        { label: 'Price (INR)', fn: p => `<strong>${window.IPHUI.formatINR(p.price, p.priceType)}</strong>` },
+        { label: 'Location', fn: p => `${p.locality}, ${p.city}, ${p.state}` },
+        { label: 'BHK / Config', fn: p => p.bhk > 0 ? `${p.bhk} BHK` : p.type },
+        { label: 'Area', fn: p => `${p.area.toLocaleString('en-IN')} ${p.areaUnit}` },
+        { label: 'Furnishing', fn: p => p.furnishing },
+        { label: 'Possession', fn: p => p.possession },
+        { label: 'Parking', fn: p => p.parking },
+        { label: 'RERA ID', fn: p => p.rera || 'N/A' },
+        { label: 'Amenities', fn: p => (p.amenities || []).slice(0, 5).join(', ') }
+      ];
+      mount.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Specification</th>
+              ${items.map(p => `
+                <th style="min-width:220px;">
+                  <img src="${window.IPHUI.resolveAsset(p.images[0])}" style="width:100%;height:120px;object-fit:cover;border-radius:8px;margin-bottom:8px;">
+                  <a href="property-details.html?id=${encodeURIComponent(p.id)}" style="color:var(--navy);font-size:0.95rem;display:block;text-transform:none;">${window.IPHUI.escapeHtml(p.title)}</a>
+                  <button type="button" class="btn btn-ghost btn-sm" data-remove-compare="${p.id}" style="margin-top:8px;">Remove</button>
+                </th>
+              `).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td><strong>${r.label}</strong></td>
+                ${items.map(p => `<td>${r.fn(p)}</td>`).join('')}
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      mount.querySelectorAll('[data-remove-compare]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.IPHStore.toggleCompare(btn.dataset.removeCompare);
+          window.IPHApp.ensureCompareTray();
+          renderCompareTable();
+        });
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      renderCompareTable();
+      document.getElementById('clearComparePageBtn').addEventListener('click', () => {
+        const s = window.IPHStore.getAll();
+        s.comparisons = [];
+        window.IPHStore.saveAll(s);
+        window.IPHApp.ensureCompareTray();
+        renderCompareTable();
+      });
+    });
+  </script>
+</body>
+</html>

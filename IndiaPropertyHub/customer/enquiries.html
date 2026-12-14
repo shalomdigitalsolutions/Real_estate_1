@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Enquiries &amp; Site Visits | Customer Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <div class="portal-overlay" id="portalOverlay"></div>
+  <div class="portal-shell">
+    <aside class="portal-sidebar" id="portalSidebar"></aside>
+    <div class="portal-main">
+      <header class="portal-topbar" id="portalTopbar"></header>
+      <main class="portal-content">
+        <div class="card-box">
+          <h2 style="color:var(--navy);margin-bottom:14px;">My Property Enquiries</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Property</th><th>City</th><th>Message</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody id="custEnqBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card-box">
+          <h2 style="color:var(--navy);margin-bottom:14px;">Scheduled Site Visits</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Property</th><th>Visit Date</th><th>Slot</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="custVisitBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../assets/js/storage.js"></script>
+  <script src="../assets/js/properties.js"></script>
+  <script src="../assets/js/auth.js"></script>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/dashboard.js"></script>
+  <script>
+    function renderCustCRM() {
+      const s = window.IPHStore.getAll();
+      document.getElementById('custEnqBody').innerHTML = s.enquiries.map(e => `
+        <tr>
+          <td><strong>${e.id}</strong></td>
+          <td><a href="../property-details.html?id=${encodeURIComponent(e.propertyId)}" style="color:var(--navy);font-weight:600;">${window.IPHUI.escapeHtml(e.propertyTitle)}</a></td>
+          <td>${window.IPHUI.escapeHtml(e.city)}</td>
+          <td style="max-width:280px;">${window.IPHUI.escapeHtml(e.message)}</td>
+          <td>${window.IPHUI.escapeHtml(e.date)}</td>
+          <td><span class="status-pill status-${e.status.toLowerCase().replace(/\s+/g, '')}">${window.IPHUI.escapeHtml(e.status)}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('custVisitBody').innerHTML = s.siteVisits.map(v => `
+        <tr>
+          <td><strong>${v.id}</strong></td>
+          <td>${window.IPHUI.escapeHtml(v.propertyTitle)}</td>
+          <td>${window.IPHUI.escapeHtml(v.visitDate)}</td>
+          <td>${window.IPHUI.escapeHtml(v.timeSlot)}</td>
+          <td><span class="status-pill status-${v.status}">${v.status}</span></td>
+          <td>
+            ${v.status !== 'cancelled'
+              ? `<button type="button" class="btn btn-ghost btn-sm" data-cancel-visit="${v.id}">Cancel</button>`
+              : '<span style="font-size:0.8rem;color:var(--text-muted);">Cancelled</span>'}
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('[data-cancel-visit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          window.IPHStore.updateSiteVisit(btn.dataset.cancelVisit, { status: 'cancelled' });
+          window.IPHApp.showToast('Site visit cancelled.', 'info');
+          renderCustCRM();
+        });
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      window.IPHPortal.initPortalChrome('customer', 'enquiries');
+      renderCustCRM();
+    });
+  </script>
+</body>
+</html>

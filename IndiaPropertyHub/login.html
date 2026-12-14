@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Login | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+
+  <section class="auth-section">
+    <div class="container">
+      <div class="auth-card">
+        <span class="badge badge-featured" style="margin-bottom:10px;">Frontend Demo Authentication</span>
+        <h1 style="color:var(--navy);font-size:1.75rem;margin-bottom:6px;">Login to IndiaPropertyHub</h1>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:20px;">
+          Access your Customer Portal, Owner/Agent Portal, or Super Admin Console.
+        </p>
+
+        <form id="loginForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group">
+            <label class="form-label" for="loginEmail">Email or +91 Mobile Number</label>
+            <input type="text" id="loginEmail" class="form-control" placeholder="customer@indiapropertyhub.in" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="Enter demo password" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Login (Demo)</button>
+        </form>
+
+        <div class="demo-box">
+          <strong style="display:block;color:#78350F;margin-bottom:8px;">Quick 1-Click Demo Logins (LocalStorage Prototype):</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <button type="button" class="btn btn-outline btn-sm" data-quick-role="customer">Customer Demo</button>
+            <button type="button" class="btn btn-outline btn-sm" data-quick-role="agent">Owner/Agent Demo</button>
+            <button type="button" class="btn btn-gold btn-sm" data-quick-role="admin">Super Admin Demo</button>
+          </div>
+          <div style="font-size:0.78rem;color:#92400E;">
+            Demo credentials: <code>customer@indiapropertyhub.in</code> / <code>DemoUser@123</code> ·
+            <code>agent@indiapropertyhub.in</code> / <code>DemoAgent@123</code> ·
+            <code>admin@indiapropertyhub.in</code> / <code>DemoAdmin@123</code>
+          </div>
+        </div>
+
+        <p style="text-align:center;margin-top:18px;font-size:0.88rem;color:var(--text-muted);">
+          New to IndiaPropertyHub? <a href="register.html" style="color:var(--navy);font-weight:700;">Create a Demo Account →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const res = window.IPHAuth.login(
+          document.getElementById('loginEmail').value,
+          document.getElementById('loginPassword').value
+        );
+        if (!res.ok) {
+          window.IPHApp.showToast(res.message, 'error');
+          return;
+        }
+        window.IPHApp.showToast(`Welcome back, ${res.user.name}!`, 'success');
+        setTimeout(() => { window.location.href = window.IPHAuth.getDashboardUrl(res.user.role); }, 450);
+      });
+
+      document.querySelectorAll('[data-quick-role]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const res = window.IPHAuth.quickDemoLogin(btn.dataset.quickRole);
+          if (res.ok) {
+            window.IPHApp.showToast(`Signed in as Demo ${res.user.role}`, 'success');
+            setTimeout(() => { window.location.href = window.IPHAuth.getDashboardUrl(res.user.role); }, 400);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

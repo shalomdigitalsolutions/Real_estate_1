@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saved Properties | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Saved Properties</span></div>
+      <h1>Your Saved Favourites</h1>
+      <p>Properties you shortlisted using LocalStorage demo persistence.</p>
+    </div>
+  </section>
+
+  <main class="container section" style="padding-top:34px;">
+    <div class="property-grid" id="savedPropertiesGrid"></div>
+  </main>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    function renderSaved() {
+      const store = window.IPHStore.getAll();
+      const items = store.favourites.map(id => store.properties.find(p => p.id === id)).filter(Boolean);
+      const grid = document.getElementById('savedPropertiesGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1 / -1;"><h3>No Saved Properties Yet</h3><p style="color:var(--text-muted);margin:8px 0 16px;">Tap the heart icon on any property card to save it here.</p><a href="property-listing.html" class="btn btn-primary btn-sm">Explore Properties</a></div>`;
+        return;
+      }
+      grid.innerHTML = items.map(p => window.IPHUI.renderPropertyCard(p)).join('');
+    }
+    window.onFavouritesChanged = renderSaved;
+    document.addEventListener('DOMContentLoaded', renderSaved);
+  </script>
+</body>
+</html>

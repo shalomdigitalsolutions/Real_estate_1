@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trusted Real Estate Agents in India | IndiaPropertyHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <div id="iph-header"></div>
+  <section class="page-banner">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a> <span>/</span> <span>Agents Directory</span></div>
+      <h1>RERA-Registered Agents &amp; Property Advisors</h1>
+      <p>Connect with trusted local property consultants across major Indian cities.</p>
+    </div>
+  </section>
+
+  <main class="container section" style="padding-top:34px;">
+    <div style="display:flex;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+      <input type="text" id="agentSearchInput" class="form-control" style="max-width:320px;" placeholder="Filter by city, name, or RERA ID...">
+    </div>
+    <div class="projects-grid" id="agentsDirectoryGrid"></div>
+  </main>
+
+  <div id="iph-footer"></div>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const agents = window.IPHStore.getAll().agents;
+      const grid = document.getElementById('agentsDirectoryGrid');
+      const input = document.getElementById('agentSearchInput');
+
+      function render(q = '') {
+        const filtered = agents.filter(a => `${a.name} ${a.company} ${a.city} ${a.rera} ${a.speciality}`.toLowerCase().includes(q.toLowerCase()));
+        grid.innerHTML = filtered.map(a => `
+          <article class="card-box" style="margin-bottom:0;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="avatar-circle" style="width:54px;height:54px;font-size:1.1rem;">${window.IPHUI.escapeHtml(a.name.slice(0, 2).toUpperCase())}</div>
+              <div>
+                <h2 style="font-size:1.08rem;color:var(--navy);">${window.IPHUI.escapeHtml(a.name)}</h2>
+                <div style="font-size:0.84rem;color:var(--gold-hover);font-weight:700;">${window.IPHUI.escapeHtml(a.company)}</div>
+                <span class="status-pill status-${a.status}">${a.status}</span>
+              </div>
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-muted);">
+              <div><strong>City:</strong> ${window.IPHUI.escapeHtml(a.city)}, ${window.IPHUI.escapeHtml(a.state)}</div>
+              <div><strong>Speciality:</strong> ${window.IPHUI.escapeHtml(a.speciality)}</div>
+              <div><strong>RERA ID:</strong> ${window.IPHUI.escapeHtml(a.rera)}</div>
+              <div><strong>Deals Closed:</strong> ${a.dealsClosed} · Rating: ★ ${a.rating}</div>
+            </div>
+            <div style="margin-top:auto;display:flex;gap:8px;">
+              <a href="agent-profile.html?id=${encodeURIComponent(a.id)}" class="btn btn-primary btn-sm" style="flex:1;">View Profile</a>
+              <a href="property-listing.html?city=${encodeURIComponent(a.city)}" class="btn btn-outline btn-sm">Listings</a>
+            </div>
+          </article>
+        `).join('');
+      }
+      input.addEventListener('input', () => render(input.value));
+      render();
+    });
+  </script>
+</body>
+</html>
